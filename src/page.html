@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Peahood: Osada Groszków</title>
+    <meta
+      name="description"
+      content="Mała osada, w której Groszki same się zakochują, kłócą i wymyślają. Ty codziennie decydujesz o jednym."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Peahood: Osada Groszków" />
+    <meta property="og:description" content="Śledź jednego Groszka, a potem jego dzieci i wnuki." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%237DB84B'/%3E%3Ccircle cx='35' cy='47' r='11'/%3E%3Ccircle cx='65' cy='47' r='11'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;700&display=swap"
+    />
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <div id="top">
+      <svg
+        id="scene"
+        role="img"
+        aria-label="Łąka po lewej, pustynia po prawej, pośrodku staw. Widać wszystkie żyjące Groszki."
+      ></svg>
+      <h1>Peahood</h1>
+      <div id="cnt"></div>
+    </div>
+    <div id="ctl">
+      <div class="wrap">
+        <div id="gauge">
+          <i>Susza</i>
+          <div id="dots"></div>
+          <i>Powódź</i>
+        </div>
+        <div id="food"></div>
+        <div id="now">
+          <p id="say" aria-live="polite"></p>
+          <div id="help">
+            <button id="ask" aria-label="Jak to działa" aria-expanded="false" aria-controls="tip">
+              <span>?</span>
+            </button>
+            <div id="tip" role="note" hidden>
+              <p>
+                <b>Jak to działa:</b> wynik głosowania ustala pogodę na dany dzień, a pogoda zmienia ilość wody w stawie
+                i plony. Strzałki na przyciskach pokazują, gdzie urośnie więcej jedzenia, a gdzie mniej.
+              </p>
+              <ul>
+                <li><b>Wygrywa słońce:</b> wody ubywa.</li>
+                <li><b>Wygrywa deszcz:</b> wody przybywa.</li>
+                <li>
+                  <b>Wygrywa "bez zmian":</b> woda stoi. To zwykły, spokojny dzień, który nikogo nie przybliża ani do
+                  suszy, ani do powodzi.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div id="btn"></div>
+        <p id="ver" aria-live="polite"></p>
+        <div id="res"></div>
+      </div>
+    </div>
+    <main class="wrap">
+      <div id="fam"></div>
+      <div id="tech"></div>
+      <div id="more">
+        <button id="how">Jak grać?</button><button id="fresh">Nowy świat</button><button id="mode"></button>
+        <details id="extra">
+          <summary>Więcej</summary>
+          <button id="report">Opinia dla autora: skopiuj raport z gry</button
+          ><button id="week">Nie zaglądaj przez tydzień</button
+          ><button id="carry">Przenieś świat na inne urządzenie</button>
+        </details>
+      </div>
+      <details id="real">
+        <summary>Jak to jest naprawdę?</summary>
+        <div>
+          <h3>Susza naprawdę zmieniła zięby</h3>
+          <p>
+            W 1977 roku na wyspie Daphne Major w archipelagu Galapagos susza zabiła ponad 80% zięb jednego gatunku.
+            Zostały głównie duże, twarde nasiona, więc częściej przeżywały ptaki z grubym dziobem. Ich potomstwo miało
+            dzioby średnio o 4% grubsze. Po ulewach z lat 1982-1983 przybyło drobnych nasion i lepiej radziły sobie
+            ptaki z węższym dziobem.
+          </p>
+          <h3>Ukryte geny naprawdę trudno usunąć</h3>
+          <p>
+            Gen recesywny może przechodzić z pokolenia na pokolenie i niczego po sobie nie pokazać. Dobór go wtedy nie
+            widzi. Wariant dominujący widać zawsze, więc gdy szkodzi, znika szybciej.
+          </p>
+          <h3>Jesteśmy jedną rodziną</h3>
+          <p>
+            W grze po wielu pokoleniach każdy bywa potomkiem jednego Groszka. U ludzi jest podobnie. Według modeli
+            opublikowanych w 2004 roku w "Nature" ostatni wspólny przodek wszystkich żyjących ludzi żył kilka tysięcy
+            lat temu.
+          </p>
+          <h3>Groch też jest prawdziwy</h3>
+          <p>
+            Grzegorz Mendel odkrył zasady dziedziczenia na grochu. Żółty kolor nasion dominuje nad zielonym, a gładkie
+            nasiona nad pomarszczonymi, tak jak u Groszków.
+          </p>
+          <h3>Co gra upraszcza</h3>
+          <p>
+            Tutaj jeden gen daje jedną cechę, a w naturze większość cech zależy od wielu genów i od środowiska. Zmiany
+            są też o wiele szybsze i silniejsze niż u zięb. To, że skóra chroni przed suszą lub powodzią, jest
+            wymyślone. Czułki, nogi i oczy również. Charakter Groszki dostają po trochu od rodziców, a po trochu losowo.
+          </p>
+          <p>
+            Pustynia naprawdę zakwita po deszczu i wiele zwierząt ma wtedy młode. Ale prawdziwa ulewa na pustyni bywa
+            groźna, bo sucha ziemia wolno wchłania wodę i szybko robi się powódź. W grze wydmy przed nią chronią.
+          </p>
+          <p>
+            Więcej o ziębach:
+            <a href="https://www.open.edu/openlearn/mod/oucontent/view.php?id=18795&amp;section=3.4">Open University</a
+            >,
+            <a href="https://www.nationalgeographic.com/science/article/a-career-among-the-finches"
+              >National Geographic</a
+            >. O wspólnym przodku: <a href="https://www.nature.com/articles/nature02842">Nature</a>. Wszystko po
+            angielsku.
+          </p>
+        </div>
+      </details>
+      <div id="log"></div>
+    </main>
+    <dialog id="tree" aria-labelledby="tt">
+      <div id="th">
+        <h2 id="tt"></h2>
+        <button id="tclose">Zamknij</button>
+        <p id="tp"></p>
+        <div id="tools">
+          <button id="tout" aria-label="Pomniejsz">−</button><button id="tin" aria-label="Powiększ">+</button
+          ><button id="tme">Mój Groszek</button><button id="tall"></button>
+        </div>
+      </div>
+      <div id="tw" tabindex="0" aria-label="Drzewo, można przewijać"><div id="tc"></div></div>
+    </dialog>
+    <dialog id="dlg" aria-labelledby="dt">
+      <div id="dh">
+        <h2 id="dt" tabindex="-1"></h2>
+        <span id="dn"></span>
+      </div>
+      <div id="db"></div>
+      <div id="start" hidden>
+        <button class="go" id="with">Zaczynam z botami</button><button id="solo">Wolę bez nich</button>
+      </div>
+      <div id="df"><button id="ok" autofocus>Dalej</button></div>
+    </dialog>
+    <script>
+      {
+        /*CODE*/
+      }
+    </script>
+  </body>
+</html>
