@@ -1,5 +1,5 @@
 const intro = first => {
-  $('dt').textContent = first ? 'Witaj w Peahood' : 'Jak grać?';
+  $('dt').textContent = first ? 'Witaj w Osadzie Groszków' : 'Jak grać?';
   $('dn').textContent = '';
   $('db').innerHTML =
     `<div class="hw">${pea(2)}<div><h3>Śledzisz jednego Groszka</h3><p>Potem jego dzieci i wnuki. Nie sterujesz nim: sam się zakochuje, kłóci, ratuje innych i wpada na wynalazki.</p></div></div>

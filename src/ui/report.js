@@ -25,7 +25,7 @@ $('report').onclick = () => {
   $('db').innerHTML =
     '<p>Skopiuj raport i wyślij go autorowi razem ze swoją opinią. Jest w nim tylko to, co widzisz niżej: przebieg gry i to, w jakie dni grałeś lub grałaś.</p><textarea id="code" aria-label="Raport z gry" readonly></textarea><div id="wb"><button class="go" id="copy">Kopiuj raport</button></div><p id="cm" aria-live="polite"></p>';
   $('code').value =
-    `Peahood, raport\nDzień w grze: ${w.day}, żyje: ${w.alive.length}, ${alone ? 'bez botów' : 'z botami'}\nPierwszy Groszek: ${w.roots ? w.roots[0].n : '-'}, teraz: ${w.hero ? w.hero.n : '-'}\nDecyzje w kolejnych dniach: ${v || '-'}\nKod świata: ${JSON.stringify(S)}`;
+    `Osada Groszków, raport\nDzień w grze: ${w.day}, żyje: ${w.alive.length}, ${alone ? 'bez botów' : 'z botami'}\nPierwszy Groszek: ${w.roots ? w.roots[0].n : '-'}, teraz: ${w.hero ? w.hero.n : '-'}\nDecyzje w kolejnych dniach: ${v || '-'}\nKod świata: ${JSON.stringify(S)}`;
   $('copy').onclick = () => copyCode();
   $('ok').hidden = false;
   $('ok').textContent = 'Zamknij';

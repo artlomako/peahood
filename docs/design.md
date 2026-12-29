@@ -30,7 +30,7 @@
 5. Never joke about death. Sadness is fine, gore is not.
 6. Decline names correctly: `gen` (genitive), `acc` (accusative), `ins` (instrumental), `v_(g, masculine, feminine)` for verbs, `plural`, `dni`, `groszki` for counts. New names must work with all of them.
 7. Don't invent facts for drama: a sentence may only state what the simulation did.
-8. Creatures are "Groszek/Groszki", lands are "łąka/pustynia". The product name is "Peahood" and is not declined.
+8. Creatures are "Groszek/Groszki", lands are "łąka/pustynia". The game is called "Osada Groszków" and is declined normally ("w Osadzie Groszków"). "Peahood" is the working and technical name (repository, package, docs) and never appears in the UI.
 9. Straight quotes.
 
 ## Dialog policy

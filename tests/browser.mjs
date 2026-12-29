@@ -57,7 +57,7 @@ await check('game saves and restores after reload', async () => {
 await check('report and moving a world to another device', async () => {
   await page.click('#extra summary');
   await page.click('#report');
-  assert.match(await page.inputValue('#code'), /^Peahood, raport\nDzień w grze: \d+/);
+  assert.match(await page.inputValue('#code'), /^Osada Groszków, raport\nDzień w grze: \d+/);
   await tap(page, '#ok');
   await page.click('#carry');
   const code = await page.inputValue('#code');
