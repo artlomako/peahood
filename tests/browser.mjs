@@ -111,14 +111,14 @@ writeFileSync(
   pageWithTestKey,
   built.replace(EMPTY_KEY, () => 'const POSTHOG_KEY = "phc_test";'),
 );
-const openWithMetrics = async (options = {}) => {
+const openWithMetrics = async (options = {}, query = '') => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
   const sentEvents = [];
   await context.route('https://eu.i.posthog.com/**', route => {
     sentEvents.push(...JSON.parse(route.request().postData()).batch);
     route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: '{"status":"Ok"}' });
   });
-  const page = await open({}, pathToFileURL(pageWithTestKey).href, context);
+  const page = await open({}, pathToFileURL(pageWithTestKey).href + query, context);
   return { page, sentEvents };
 };
 const storedConsent = page => page.evaluate(() => JSON.parse(localStorage.getItem('peahood-metrics')));
@@ -163,7 +163,7 @@ await check('consent dialog follows the welcome and a refusal by keyboard sends 
 });
 
 await check('unanswered consent is asked again on load, and the report can turn it off', async () => {
-  const { page, sentEvents } = await openWithMetrics();
+  const { page, sentEvents } = await openWithMetrics({ isMobile: true, hasTouch: true }, '?utm_source=test#top');
   await tap(page, '#with');
   await page.waitForSelector('#consent-answers', { state: 'visible' });
   await page.keyboard.press('Escape');
@@ -178,18 +178,48 @@ await check('unanswered consent is asked again on load, and the report can turn 
   assert.equal(sentEvents.length, 0);
   await tap(page, '#consent-yes');
   assert.ok(!(await page.isVisible('#dlg')));
+  await page.waitForTimeout(500);
   await play(page, 2);
+  await page.evaluate(() =>
+    dispatchEvent(
+      new ErrorEvent('error', {
+        error: new RangeError('metrics browser test'),
+        filename: `${location.href.split('?')[0]}?utm_source=x#top`,
+        lineno: 7,
+        colno: 3,
+      }),
+    ),
+  );
   await hideTab(page);
   await page.waitForTimeout(300);
-  const { playerId } = await storedConsent(page);
+  const { playerId, session } = await storedConsent(page);
   const { worldId } = await page.evaluate(() => JSON.parse(localStorage.getItem('peahood-world')));
   assert.deepEqual(
     sentEvents.map(e => e.event),
-    ['consent_granted', 'game_opened', 'decision_made', 'decision_made', 'tab_hidden'],
+    ['consent_granted', '$pageview', 'game_opened', 'decision_made', 'decision_made', '$exception', 'tab_hidden'],
   );
   assert.ok(sentEvents.every(e => e.properties.distinct_id === playerId && e.properties.$geoip_disable === true));
   assert.ok(sentEvents.slice(1).every(e => e.properties.world_id === worldId));
-  assert.equal(sentEvents[1].properties.acts, acts);
+  assert.match(session.id, /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  for (const { properties } of sentEvents) {
+    assert.equal(properties.$session_id, session.id);
+    assert.match(properties.$app_version, /^([0-9a-f]{7}|dev)$/);
+    assert.equal(properties.$device_type, 'Mobile');
+    assert.equal(properties.$viewport_width, 400);
+  }
+  const [, pageview, opened, decision] = sentEvents;
+  assert.equal(pageview.properties.$current_url, pathToFileURL(pageWithTestKey).href);
+  assert.equal(pageview.properties.$referring_domain, '$direct');
+  assert.equal(pageview.properties.utm_source, 'test');
+  assert.equal(pageview.properties.$set_once.$initial_utm_source, 'test');
+  assert.equal(opened.properties.acts, acts);
+  assert.equal(opened.properties.utm_source, 'test');
+  assert.ok(Number.isInteger(decision.properties.think_ms) && decision.properties.think_ms >= 450);
+  const [exception] = sentEvents[5].properties.$exception_list;
+  assert.equal(exception.type, 'RangeError');
+  assert.equal(exception.value, 'metrics browser test');
+  assert.equal(exception.stacktrace.frames[0].filename, pathToFileURL(pageWithTestKey).href);
+  assert.equal(exception.stacktrace.frames[0].lineno, 7);
   await page.click('#extra summary');
   await page.click('#report');
   assert.match(await page.innerText('#metrics-switch'), /włączone/);

@@ -13,7 +13,7 @@ Mała gra przeglądarkowa o osadzie Groszków. Groszki same się zakochują, kł
 - **Boty.** Głosuje z tobą 40 udawanych graczy, którzy dbają głównie o własne rodziny. Można ich wyłączyć.
 - **Dziedziczenie.** Groszki mają geny dominujące i recesywne, wzorowane na grochu Mendla. Ukryta cecha może wrócić po kilku pokoleniach.
 
-Jedna decyzja to jeden dzień. Gra zapisuje się w przeglądarce. Statystyki rozgrywki (decyzje, czas gry, powroty, losowe identyfikatory gracza i świata) wysyła do PostHog w Unii Europejskiej tylko wtedy, gdy gracz się na to zgodzi, a wyłączyć je można w każdej chwili w "Więcej > Opinia dla autora". Poza tym jedyne połączenie z siecią to czcionki z Google Fonts, a bez nich gra też działa.
+Jedna decyzja to jeden dzień. Gra zapisuje się w przeglądarce. Statystyki rozgrywki (decyzje i czas namysłu, czas gry, powroty, wersja gry, rodzaj urządzenia i szerokość ekranu, domena strony, z której gracz wchodzi, błędy gry, losowe identyfikatory gracza, świata i wizyty) wysyła do PostHog w Unii Europejskiej tylko wtedy, gdy gracz się na to zgodzi, a wyłączyć je można w każdej chwili w "Więcej > Opinia dla autora". Poza tym jedyne połączenie z siecią to czcionki z Google Fonts, a bez nich gra też działa.
 
 ## Uruchomienie u siebie
 

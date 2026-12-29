@@ -37,8 +37,15 @@ Decisions taken by the owner:
 - The project key is not in the source: `scripts/build.mjs` injects the `POSTHOG_KEY` environment variable, and CI takes it from a repository variable (not a secret: the key ends up in the public page anyway and can only send events). Local builds and forks send nothing.
 - "Discard client IP data" is enabled in the PostHog project settings (done by the owner). The game also sends `$geoip_disable`.
 - The privacy text has no contact address and no retention period, by the owner's decision.
+- PostHog's built-in views need `$pageview` and `$session_id`, which the PostHog library would add, so the game sends them itself: sessions follow PostHog's rules (30 minutes of inactivity, at most 24 hours, UUIDv7).
+- Extra properties, approved by the owner, each for one question:
+  - `$app_version` (short commit hash): did a release change how far players get?
+  - `$device_type` and `$viewport_width` rounded to 50 px: is the game harder or shorter on phones? Coarse on purpose: no user agent, exact screen size, language or timezone.
+  - `$referring_domain` (domain only) and `utm_*`, also as `$initial_*` person properties: which links bring players who stay?
+  - `$exception`: is the game broken for someone? Only type, short message and location, at most 5 per page load.
+  - `think_ms`: which matters make players think? Visible time only, and it includes reading the day's news.
 
-Suggested definitions for analysis: a session ends after 30 minutes without activity; active time counts only while the tab is visible (`tab_hidden.active_ms`).
+Definitions for analysis: a session ends after 30 minutes without a tracked event or after 24 hours (`$session_id`); active time counts only while the tab is visible (`tab_hidden.active_ms`).
 
 Owner TODO before turning it on:
 

@@ -39,7 +39,7 @@ $('fresh').onclick = () => {
 };
 const old = load();
 begin(old || fresh());
-track('game_opened', { seed: S.seed, acts: S.acts.length });
+trackPageOpened({ seed: S.seed, acts: S.acts.length });
 setUpMetrics();
 if (!old || !old.acts.length) intro(true);
 else if (awaitingConsent()) openConsentDialog();

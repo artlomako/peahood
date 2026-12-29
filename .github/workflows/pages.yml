@@ -21,6 +21,7 @@ jobs:
       - run: npm run build
         env:
           POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
+          APP_VERSION: ${{ github.sha }}
       - if: github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v3
         with:

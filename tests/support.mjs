@@ -9,28 +9,60 @@ const withPosthogKey = (code, posthogKey) => {
   return code.replace(POSTHOG_KEY_SLOT, () => `const POSTHOG_KEY = ${JSON.stringify(posthogKey)};`);
 };
 
-export const loadSession = ({ posthogKey = '', store = {} } = {}) => {
+export const loadSession = ({
+  posthogKey = '',
+  store = {},
+  clock = null,
+  href = 'https://example.github.io/peahood/',
+  referrer = '',
+  viewport = { width: 390, height: 844, coarse: true },
+} = {}) => {
   const sentRequests = [];
+  const listeners = {};
   const fetch = (url, init) => {
     sentRequests.push({ url, init, body: JSON.parse(init.body) });
     return Promise.resolve();
   };
+  const document = { referrer, visibilityState: 'visible' };
+  const SystemDate = Date;
+  const page = {
+    fetch,
+    document,
+    location: new URL(href),
+    matchMedia: query => ({ matches: query === '(pointer: coarse)' && viewport.coarse }),
+    innerWidth: viewport.width,
+    innerHeight: viewport.height,
+    addEventListener: (type, listener) => {
+      listeners[type] = listener;
+    },
+    Date: clock
+      ? class extends SystemDate {
+          constructor(...args) {
+            super(...(args.length ? args : [clock.now]));
+          }
+          static now() {
+            return clock.now;
+          }
+        }
+      : SystemDate,
+  };
   const metrics = withPosthogKey(read('src/ui/metrics.js'), posthogKey);
   const game = new Function(
     'store',
-    'fetch',
+    'page',
     `
+    const { fetch, document, location, matchMedia, innerWidth, innerHeight, addEventListener, Date } = page;
     const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v) } };
     const setTimeout = () => 1;
     const scene = () => {}, show = () => {}, news = () => {}, visit = () => {};
     ${join(RULES)}
     ${metrics}
     ${read('src/ui/session.js')}
-    return { begin, act, parse, store, track, grantConsent, declineConsent, withdrawConsent, flushEvents,
-      state: () => ({ save: S, world: w, log, cands, alone, consent, playerId }) };
+    return { begin, act, parse, store, track, trackPageOpened, trackVisibilityChange, grantConsent, declineConsent,
+      withdrawConsent, flushEvents, state: () => ({ save: S, world: w, log, cands, alone, consent, playerId }) };
   `,
-  )(store, fetch);
-  return { ...game, sentRequests };
+  )(store, page);
+  return { ...game, sentRequests, listeners, document };
 };
 
 export const nextAct = ({ world: w, cands }, i) => {

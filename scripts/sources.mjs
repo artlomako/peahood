@@ -19,6 +19,7 @@ export const UI = [
 ].map(n => `src/ui/${n}.js`);
 
 export const POSTHOG_KEY_SLOT = "const POSTHOG_KEY = '';";
+export const APP_VERSION_SLOT = "const APP_VERSION = 'dev';";
 
 export const read = path => readFileSync(new URL(path, ROOT), 'utf8');
 export const join = paths => paths.map(read).join('\n');

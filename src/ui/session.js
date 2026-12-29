@@ -60,6 +60,7 @@ const begin = s => {
   scene();
   show();
   save();
+  restartThinkTime();
 };
 const act = a => {
   today = null;
@@ -116,6 +117,7 @@ const act = a => {
       day: w.day,
       alive: w.alive.length,
       hero: !!(w.hero && !w.hero.dead),
+      think_ms: takeThinkTimeMs(),
     });
   }
 };

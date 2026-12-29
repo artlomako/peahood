@@ -86,35 +86,53 @@ News item (`e`): `t` text, `g` creature to draw, `big`, `warn` (disaster is one 
 
 ## Storage
 
-| localStorage key  | Content                                                                         |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `peahood-world`   | the save above                                                                  |
-| `peahood-visits`  | decisions per calendar day, for the tester report                               |
-| `peahood-metrics` | `{ "consent": "granted", "playerId": "<uuid>" }` or `{ "consent": "declined" }` |
+| localStorage key  | Content                                                                                                                                         |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `peahood-world`   | the save above                                                                                                                                  |
+| `peahood-visits`  | decisions per calendar day, for the tester report                                                                                               |
+| `peahood-metrics` | `{ "consent": "granted", "playerId": "<uuid v4>", "session": { "id": "<uuid v7>", "lastEventAt": <epoch ms> } }` or `{ "consent": "declined" }` |
 
 Never rename a key: players would lose their world or be asked for consent again.
 
 ## Metrics
 
-Everything lives in `src/ui/metrics.js`. `POSTHOG_KEY` is an empty string in the source; `scripts/build.mjs` replaces it with the `POSTHOG_KEY` environment variable (CI passes the repository variable `vars.POSTHOG_KEY`) and fails if the placeholder is missing. While the key is empty, metrics are off: no question, nothing stored, nothing sent. Tests inject their own key.
+Everything lives in `src/ui/metrics.js`. `POSTHOG_KEY` is an empty string in the source; `scripts/build.mjs` replaces it with the `POSTHOG_KEY` environment variable (CI passes the repository variable `vars.POSTHOG_KEY`) and fails if the placeholder is missing. The same way it replaces `APP_VERSION` (`'dev'` in the source) with the first 7 characters of the `APP_VERSION` environment variable (CI passes `github.sha`); the value must be 7 lowercase hex digits or `dev`, which is also the default for local builds, otherwise the build fails. While the key is empty, metrics are off: no question, nothing stored, nothing sent. Tests inject their own key.
 
 Consent flow:
 
 - No answer stored: `openConsentDialog()` shows the question in the shared `#dlg` dialog, titled "Mała prośba", with its own buttons (`#consent-answers`). New players get it right after the welcome dialog closes (`start()` in `welcome.js`), returning players once on page load. Closing it with Esc or the backdrop is no answer: nothing is sent and the question comes back on the next visit.
 - "Jasne, zbieraj" (`grantConsent()`): stores the consent with a new `playerId`, gives the current world a `worldId`, sends `consent_granted` and the held events.
 - "Nie, dziękuję" (`declineConsent()`): stores only `{ "consent": "declined" }`, drops the held events and sends one `consent_declined` event with a one-off random `distinct_id` that is not stored, and `$process_person_profile: false`, so refusals can be counted without linking them to anyone.
-- The "Raport z gry" dialog has an on/off switch. Turning it off (`withdrawConsent()`) removes `playerId` and the save's `worldId`, drops unsent events and sends nothing.
+- The "Raport z gry" dialog has an on/off switch. Turning it off (`withdrawConsent()`) removes `playerId`, the stored session and the save's `worldId`, drops unsent events and sends nothing.
 
 `begin()` calls `syncWorldId(S)`, which adds a `worldId` to a world without one while consent is granted and removes it otherwise. This covers new, loaded and imported worlds.
 
-Events (`track()`), all with `distinct_id` = `playerId`, a client `timestamp` and `$geoip_disable: true`:
+Events (`track()`), all with `distinct_id` = `playerId`, a client `timestamp`, `$geoip_disable: true` and the common properties from `commonEventProperties()`:
 
-| Event             | Properties                                                      | When                                         |
-| ----------------- | --------------------------------------------------------------- | -------------------------------------------- |
-| `consent_granted` | none                                                            | the player agrees                            |
-| `game_opened`     | `world_id`, `seed`, `acts`                                      | start-up, after the save is loaded           |
-| `decision_made`   | `world_id`, `seed`, `act`, `index`, `day`, `alive`, `hero`      | every live act; replay on load sends nothing |
-| `tab_hidden`      | `world_id`, `active_ms` (visible time since start or last show) | the tab becomes hidden                       |
+| Common property   | Value                                                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `$session_id`     | UUIDv7 of the current session, see below                                                                                     |
+| `$app_version`    | `APP_VERSION`: the short commit hash of the build, or `dev`                                                                  |
+| `$device_type`    | `Desktop` without a coarse pointer; with one, `Tablet` when the shorter viewport side is at least 600 px, otherwise `Mobile` |
+| `$viewport_width` | `innerWidth` rounded to 50 px                                                                                                |
+
+| Event             | Properties                                                                                                    | When                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `consent_granted` | none                                                                                                          | the player agrees                            |
+| `$pageview`       | `world_id`, `$current_url`, `$host`, `$pathname`, traffic source, `$set_once` with the initial traffic source | start-up, after the save is loaded           |
+| `game_opened`     | `world_id`, `seed`, `acts`, traffic source                                                                    | start-up, right after `$pageview`            |
+| `decision_made`   | `world_id`, `seed`, `act`, `index`, `day`, `alive`, `hero`, `think_ms`                                        | every live act; replay on load sends nothing |
+| `tab_hidden`      | `world_id`, `active_ms` (visible time since start or last show)                                               | the tab becomes hidden                       |
+| `$exception`      | `world_id`, `$exception_level: "error"`, `$exception_list` with one entry                                     | an uncaught error or unhandled rejection     |
+
+The names starting with `$` are PostHog's own, so its built-in views (product analytics overview, sessions, web analytics, error tracking) use them. The game builds them itself because it does not load the PostHog library, and it sends none of the library's other defaults (browser, OS, user agent, screen size, language, timezone, full referrer).
+
+- `$current_url` is origin plus path, without query string and hash.
+- Traffic source (`trafficSourceProperties()`): `$referring_domain` is the host of `document.referrer`, or `$direct` when there is no referrer, it cannot be parsed or it is our own host; the full referrer is never sent. `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` and `utm_term` come from the page URL, trimmed and cut to 100 characters, and are left out when empty.
+- `$set_once` on `$pageview` sets the person properties `$initial_referring_domain` and `$initial_utm_*` (`null` when absent), so the first visit decides them and first-time players can be split by source.
+- Sessions: every event gets the session of the moment it was tracked (`sessionIdForEvent()`). A new session starts when there is none, after more than 30 minutes without a tracked event, or when the session is 24 hours old (its start is the timestamp inside the UUIDv7, which PostHog requires to be no later than the first event). While consent is granted the session is stored in `peahood-metrics` as `session: { id, lastEventAt }`, so a reload within 30 minutes continues it; on load it is kept only if the id is a lowercase UUIDv7 and `lastEventAt` is a number between the session start and now. Before the answer the session lives in memory only; declining or withdrawing removes it.
+- `think_ms` on `decision_made`: how long the page was visible since the player could make this decision, that is since the previous decision was rendered (including its news dialog), since the world was loaded or started (`begin()`), or since the consent question was closed, whichever came last. Time with the tab hidden is not counted.
+- `$exception` follows PostHog error tracking: one `$exception_list` entry with `type` (the error name, or `Error`), `value` (the message, at most 200 characters), `mechanism` (`onerror` or `onunhandledrejection`, `handled: false`) and, when the browser gives a source file, a `raw` stacktrace with a single frame of `filename` (without query and hash), `lineno` and `colno`. No stack, no other data. At most 5 per page load; the listeners are registered when `metrics.js` loads (only with a key) and swallow their own errors.
 
 Before the player answers, events wait in memory only (`heldEvents`, at most `MAX_HELD_EVENTS`) and are lost if the page closes. With consent, events go to `eventQueue`, and `flushEvents()` sends them `FLUSH_DELAY_MS` later, or at once when the tab is hidden.
 
@@ -132,4 +150,4 @@ Because worlds are deterministic, `seed` plus the ordered `decision_made` events
 
 ## Deployment
 
-`.github/workflows/pages.yml` tests, builds and publishes `dist/` to GitHub Pages on every push to `main`. Pull requests only run tests and the build.
+`.github/workflows/pages.yml` tests, builds (with `POSTHOG_KEY` and `APP_VERSION`) and publishes `dist/` to GitHub Pages on every push to `master`. Pull requests only run tests and the build.
