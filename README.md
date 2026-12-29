@@ -1,5 +1,7 @@
 # Peahood: Osada Groszków
 
+**Zagraj:** https://artlomako.github.io/peahood/
+
 Mała gra przeglądarkowa o osadzie Groszków. Groszki same się zakochują, kłócą, rozstają, ratują nawzajem i wpadają na wynalazki. Ty śledzisz jednego z nich, a potem jego dzieci i wnuki. Nie sterujesz nikim: raz dziennie podejmujesz jedną decyzję dla całej osady.
 
 <img src="docs/screenshot.png" width="300" alt="Osada nad stawem, pod nią pytanie dnia i karta Stefana">
