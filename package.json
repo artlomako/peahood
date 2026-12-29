@@ -1,0 +1,24 @@
+{
+  "name": "peahood",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser game about a settlement of pea creatures that fall in love, quarrel and invent things on their own.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/rules.test.mjs",
+    "test:browser": "npm run build && node tests/browser.mjs",
+    "golden": "node scripts/golden.mjs",
+    "balance": "node scripts/balance.mjs",
+    "chronicle": "node scripts/chronicle.mjs",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "playwright": "^1.56.0",
+    "prettier": "^3.6.0"
+  }
+}
