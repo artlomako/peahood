@@ -61,14 +61,12 @@ const show = () => {
   const lp = last;
   $('say').textContent = !n
     ? 'Świat jest pusty.'
-    : cands
-      ? 'Najpierw wybierz niżej, kogo będziesz śledzić.'
-      : w.heirs
-        ? 'Wybierz, za kim idziesz dalej.'
-        : w.matter
-          ? MATTERS[w.matter.key].ask(w, w.matter)
-          : (top && top.nat && x ? (top.nat < 0 ? 'Nocą ubyło wody. ' : 'Nocą przybyło wody. ') : '') +
-            (x < 0 ? if_(left, 'słońce', 'susza') : x > 0 ? if_(left, 'deszcz', 'powódź') : 'Wody jest w sam raz.');
+    : w.heirs
+      ? 'Wybierz, za kim idziesz dalej.'
+      : w.matter
+        ? MATTERS[w.matter.key].ask(w, w.matter)
+        : (top && top.nat && x ? (top.nat < 0 ? 'Nocą ubyło wody. ' : 'Nocą przybyło wody. ') : '') +
+          (x < 0 ? if_(left, 'słońce', 'susza') : x > 0 ? if_(left, 'deszcz', 'powódź') : 'Wody jest w sam raz.');
   $('ver').textContent = lp && !cands ? verdict(lp) : '';
   $('res').innerHTML =
     lp && !cands
@@ -82,6 +80,7 @@ const show = () => {
           .join('')
       : '';
   $('mode').textContent = alone ? 'Grasz bez botów. Włącz je' : 'Gra z tobą 40 botów. Wyłącz je';
+  $('ctl').hidden = !!cands && !!n;
   drawButtons();
   $('btn')
     .querySelectorAll('button')
