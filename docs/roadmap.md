@@ -1,6 +1,6 @@
 # Roadmap
 
-Nothing here is decided unless it says so. Ask the owner before starting anything from "Ideas" or "Metrics".
+Nothing here is decided unless it says so. Ask the owner before starting anything from "Ideas" or changing what "Metrics" collects.
 
 ## Status
 
@@ -11,7 +11,7 @@ Playable prototype, about to be shown to a few friends. Feedback channel: "Więc
 - A new couple can be described as "W parze od dzisiaj. Ostatnio się nie układa." `heart()` in `src/ui/cards.js` looks only at current affection. It should have separate wording for the first days. Text only, no version flag needed.
 - `CAP` in `src/rules/world.js` is unused.
 - The per-day decision counter is not part of the world code, so it does not move to another device.
-- Google Fonts are loaded from Google's servers. Self-hosting them would remove the only external request.
+- Google Fonts are loaded from Google's servers. Self-hosting them would remove the only request made without consent.
 
 ## Questions for the friends' test
 
@@ -22,22 +22,28 @@ Playable prototype, about to be shown to a few friends. Feedback channel: "Więc
 
 ## Metrics
 
-Not implemented. The owner wants to analyse the topic before deciding.
+Built. Off until the repository variable `POSTHOG_KEY` is set in GitHub; the build injects it. Design and events: [docs/architecture.md](architecture.md#metrics).
 
 Questions the data should answer: do players reach the 10th decision, on which day do they drop off, do they return the next day, which matters make them think, do they leave after their hero dies.
 
-| Option                                       | For                                           | Against                                                                            |
-| -------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Manual report (exists)                       | no infrastructure, nothing sent automatically | silent about people who drop out                                                   |
-| Hosted analytics such as PostHog (EU region) | little work, ready-made charts, free tier     | third party, project key in public code                                            |
-| Own endpoint                                 | full control of data                          | endpoint, storage, spam protection, charts and upkeep; GitHub Pages cannot host it |
+Decisions taken by the owner:
 
-Notes for whoever builds it:
+- PostHog, EU region (`eu.i.posthog.com`), sent with `fetch` without the PostHog library. Considered and rejected: own endpoint (GitHub Pages cannot host it), manual report only (silent about people who drop out; it stays as the feedback channel).
+- Opt-in consent from the first visit, in its own dialog ("Mała prośba"), never inside another dialog: new players see it right after the welcome dialog, returning players without an answer once on page load. Events before the answer stay in memory only.
+- A separate random `worldId` in the save instead of the seed, so a world moved to another device keeps its identity.
+- Refusals are counted with one personless, unlinkable `consent_declined` event.
+- Event names in `noun_verb` form; storage keys in English with the `peahood-` prefix.
+- Consent text written by the owner, in the first person, signed "Artur, autor gry".
+- The project key is not in the source: `scripts/build.mjs` injects the `POSTHOG_KEY` environment variable, and CI takes it from a repository variable (not a secret: the key ends up in the public page anyway and can only send events). Local builds and forks send nothing.
+- "Discard client IP data" is enabled in the PostHog project settings (done by the owner). The game also sends `$geoip_disable`.
+- The privacy text has no contact address and no retention period, by the owner's decision.
 
-- Because worlds are deterministic, storing the seed, the acts and a timestamp per act is enough. Everything else can be recomputed later by replaying in Node (`tests/support.mjs` shows how).
-- Suggested definitions: a session ends after 30 minutes without activity; active time counts only while the tab is visible.
-- Ask for opt-in consent before storing an identifier or sending anything, use a random id, send no free text, and provide an off switch. Check the legal side (Polish and EU rules) before a public launch.
-- Update the README sentence that says the game sends nothing.
+Suggested definitions for analysis: a session ends after 30 minutes without activity; active time counts only while the tab is visible (`tab_hidden.active_ms`).
+
+Owner TODO before turning it on:
+
+1. Add the repository variable `POSTHOG_KEY` in GitHub (Settings > Secrets and variables > Actions > Variables) with the PostHog project key.
+2. Check the legal side (Polish and EU rules, GDPR information duty) before a public launch.
 
 ## Ideas
 

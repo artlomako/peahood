@@ -1,4 +1,4 @@
-const KEY = 'osada-1';
+const KEY = 'peahood-world';
 let S,
   w,
   crowd,
@@ -27,6 +27,7 @@ const parse = t => {
       return null;
     const o = { seed: s.seed, acts: s.acts };
     for (const k of ['v2From', 'v3From']) if (Number.isInteger(s[k])) o[k] = s[k];
+    if (typeof s.worldId === 'string' && UUID_PATTERN.test(s.worldId)) o.worldId = s.worldId;
     return o;
   } catch {
     return null;
@@ -41,6 +42,7 @@ const load = () => {
 };
 const begin = s => {
   S = s;
+  syncWorldId(S);
   w = new World(S.seed);
   crowd = new Crowd(w, S.seed);
   alone = false;
@@ -107,6 +109,14 @@ const act = a => {
     scene();
     show();
     news(a === 'w');
+    track('decision_made', {
+      seed: S.seed,
+      act: String(a),
+      index: S.acts.length - 1,
+      day: w.day,
+      alive: w.alive.length,
+      hero: !!(w.hero && !w.hero.dead),
+    });
   }
 };
 const day = (mine, away) => {

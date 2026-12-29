@@ -16,7 +16,9 @@ const intro = first => {
   $('db').scrollTop = 0;
 };
 dlg.addEventListener('close', () => {
+  const welcomeClosed = !$('start').hidden;
   $('start').hidden = true;
+  if (welcomeClosed && awaitingConsent()) openConsentDialog();
 });
 const start = bots => {
   dlg.close();

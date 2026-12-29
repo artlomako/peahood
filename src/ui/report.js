@@ -1,4 +1,4 @@
-const VIS = 'osada-wizyty',
+const VIS = 'peahood-visits',
   visits = () => {
     try {
       const v = JSON.parse(localStorage.getItem(VIS));
@@ -23,10 +23,12 @@ $('report').onclick = () => {
   $('dt').textContent = 'Raport z gry';
   $('dn').textContent = '';
   $('db').innerHTML =
-    '<p>Skopiuj raport i wyślij go autorowi razem ze swoją opinią. Jest w nim tylko to, co widzisz niżej: przebieg gry i to, w jakie dni grałeś lub grałaś.</p><textarea id="code" aria-label="Raport z gry" readonly></textarea><div id="wb"><button class="go" id="copy">Kopiuj raport</button></div><p id="cm" aria-live="polite"></p>';
+    '<p>Skopiuj raport i wyślij go autorowi razem ze swoją opinią. Jest w nim tylko to, co widzisz niżej: przebieg gry i to, w jakie dni grałeś lub grałaś.</p><textarea id="code" aria-label="Raport z gry" readonly></textarea><div id="wb"><button class="go" id="copy">Kopiuj raport</button></div><p id="cm" aria-live="polite"></p>' +
+    (POSTHOG_KEY ? metricsSwitchHtml() : '');
   $('code').value =
     `Osada Groszków, raport\nDzień w grze: ${w.day}, żyje: ${w.alive.length}, ${alone ? 'bez botów' : 'z botami'}\nPierwszy Groszek: ${w.roots ? w.roots[0].n : '-'}, teraz: ${w.hero ? w.hero.n : '-'}\nDecyzje w kolejnych dniach: ${v || '-'}\nKod świata: ${JSON.stringify(S)}`;
   $('copy').onclick = () => copyCode();
+  if (POSTHOG_KEY) wireMetricsSwitch();
   $('ok').hidden = false;
   $('ok').textContent = 'Zamknij';
   openedAt = Date.now();

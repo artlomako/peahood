@@ -21,8 +21,8 @@ npm run format                # prettier; needs npm install
 2. **Do not run `npm run golden` to make a failing test pass.** A failing golden test means rule 1 was broken. Regenerate only when the owner agreed to break old saves, or when you added new scenarios and checked that the existing entries did not change.
 3. **Never use `Math.random()`, `Date` or DOM state in `src/rules/`.** Use `this.rnd()`. Do not call it from UI code or from text-only code paths.
 4. **Texts must be true.** What the UI says about risk, food or causes comes from the same functions the simulation uses (`dangers`, `hurt`, `outlook`). If you change a rule, update its description: `TRAITS`, `TECH[..].what`, the welcome screen, the "?" tip, `docs/game-rules.md`.
-5. **No network calls or tracking without the owner's decision.** The game sends nothing today and the README says so. See the metrics section in [docs/roadmap.md](docs/roadmap.md#metrics).
-6. **Keep localStorage keys** `osada-1` (save) and `osada-wizyty` (decisions per calendar day). Renaming them loses players' worlds.
+5. **No network calls or tracking without the owner's decision.** The only data sent is opt-in gameplay metrics to PostHog (EU), and its logic lives in `src/ui/metrics.js` (called from `act()` and start-up): nothing is stored or sent before the player agrees, and nothing at all while `POSTHOG_KEY` is empty. The key is injected at build time from the `POSTHOG_KEY` environment variable; never put it in the source. Any new event, property or destination needs the owner's decision and an update of the privacy text, the README and [docs/architecture.md](docs/architecture.md#metrics).
+6. **Keep localStorage keys** `peahood-world` (save), `peahood-visits` (decisions per calendar day) and `peahood-metrics` (consent and player id). Renaming them loses players' worlds or asks for consent again.
 
 ## Code map
 
@@ -36,6 +36,7 @@ The build concatenates files in the order listed in `scripts/sources.mjs` into o
 | `src/rules/matters.js`                                     | "matters of the day": dilemmas with 2-3 options (`MATTERS`)                       |
 | `src/rules/world.js`                                       | constants, genes, `World`: the daily `step`, deaths, births, kinship, family tree |
 | `src/rules/crowd.js`                                       | 40 simulated voters with their own random stream                                  |
+| `src/ui/metrics.js`                                        | opt-in metrics: consent, ids, event buffer, PostHog transport, consent UI         |
 | `src/ui/session.js`                                        | save format, `act()` = the only entry point for decisions, `day()`                |
 | `src/ui/screen.js`                                         | `show()` renders controls, hero card and log                                      |
 | `src/ui/cards.js`                                          | food, invention and relative cards, gene explanation                              |
@@ -57,3 +58,4 @@ Short names used everywhere: `w` world, `g` creature (Groszek), `h` hero (the fo
 - After a UI change: `npm run test:browser`, and look at the result at 390 px width, light and dark.
 - Player texts use straight quotes `"`, not Polish typographic ones.
 - Update the docs in the same change as the behaviour.
+- New global names must say what they hold or do (`flushEvents`, `eventQueue`, not `send`, `post` or `queue`): all files share one scope, so a generic name is both unclear and a collision risk.

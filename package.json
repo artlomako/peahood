@@ -10,7 +10,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/rules.test.mjs",
+    "test": "node --test tests/rules.test.mjs tests/metrics.test.mjs",
     "test:browser": "npm run build && node tests/browser.mjs",
     "golden": "node scripts/golden.mjs",
     "balance": "node scripts/balance.mjs",

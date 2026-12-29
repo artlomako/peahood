@@ -1,17 +1,37 @@
 import { createHash } from 'node:crypto';
-import { RULES, join, read } from '../scripts/sources.mjs';
+import { POSTHOG_KEY_SLOT, RULES, join, read } from '../scripts/sources.mjs';
 
 export const loadRules = () =>
   new Function(`${join(RULES)}; return { World, Crowd, MATTERS, TECH, TK, GENES, ADULT, EDGE, has, look };`)();
 
-export const loadSession = () =>
-  new Function(`
-    const store = {}, localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v) } };
+const withPosthogKey = (code, posthogKey) => {
+  if (code.split(POSTHOG_KEY_SLOT).length !== 2) throw new Error(`metrics.js must contain ${POSTHOG_KEY_SLOT} once`);
+  return code.replace(POSTHOG_KEY_SLOT, () => `const POSTHOG_KEY = ${JSON.stringify(posthogKey)};`);
+};
+
+export const loadSession = ({ posthogKey = '', store = {} } = {}) => {
+  const sentRequests = [];
+  const fetch = (url, init) => {
+    sentRequests.push({ url, init, body: JSON.parse(init.body) });
+    return Promise.resolve();
+  };
+  const metrics = withPosthogKey(read('src/ui/metrics.js'), posthogKey);
+  const game = new Function(
+    'store',
+    'fetch',
+    `
+    const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v) } };
+    const setTimeout = () => 1;
     const scene = () => {}, show = () => {}, news = () => {}, visit = () => {};
     ${join(RULES)}
+    ${metrics}
     ${read('src/ui/session.js')}
-    return { begin, act, parse, store, state: () => ({ save: S, world: w, log, cands, alone }) };
-  `)();
+    return { begin, act, parse, store, track, grantConsent, declineConsent, withdrawConsent, flushEvents,
+      state: () => ({ save: S, world: w, log, cands, alone, consent, playerId }) };
+  `,
+  )(store, fetch);
+  return { ...game, sentRequests };
+};
 
 export const nextAct = ({ world: w, cands }, i) => {
   if (cands) return `a${i % cands.length}`;

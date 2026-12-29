@@ -5,6 +5,7 @@ export const RULES = ['names', 'society', 'telling', 'matters', 'world', 'crowd'
 export const UI = [
   'icons',
   'creature',
+  'metrics',
   'session',
   'cards',
   'screen',
@@ -16,6 +17,8 @@ export const UI = [
   'report',
   'main',
 ].map(n => `src/ui/${n}.js`);
+
+export const POSTHOG_KEY_SLOT = "const POSTHOG_KEY = '';";
 
 export const read = path => readFileSync(new URL(path, ROOT), 'utf8');
 export const join = paths => paths.map(read).join('\n');

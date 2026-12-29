@@ -13,7 +13,7 @@ Mała gra przeglądarkowa o osadzie Groszków. Groszki same się zakochują, kł
 - **Boty.** Głosuje z tobą 40 udawanych graczy, którzy dbają głównie o własne rodziny. Można ich wyłączyć.
 - **Dziedziczenie.** Groszki mają geny dominujące i recesywne, wzorowane na grochu Mendla. Ukryta cecha może wrócić po kilku pokoleniach.
 
-Jedna decyzja to jeden dzień. Gra zapisuje się w przeglądarce i niczego nigdzie nie wysyła. Jedyne połączenie z siecią to czcionki z Google Fonts, a bez nich gra też działa.
+Jedna decyzja to jeden dzień. Gra zapisuje się w przeglądarce. Statystyki rozgrywki (decyzje, czas gry, powroty, losowe identyfikatory gracza i świata) wysyła do PostHog w Unii Europejskiej tylko wtedy, gdy gracz się na to zgodzi, a wyłączyć je można w każdej chwili w "Więcej > Opinia dla autora". Poza tym jedyne połączenie z siecią to czcionki z Google Fonts, a bez nich gra też działa.
 
 ## Uruchomienie u siebie
 
@@ -42,14 +42,16 @@ Dwa ostatnie wymagają wcześniej `npm install`, a test w przeglądarce także `
 3. Wyślij kod z katalogu projektu:
 
    ```bash
-   git init -b main
+   git init -b master
    git add .
    git commit -m "Peahood: pierwsza wersja"
    git remote add origin git@github.com:TWOJ-LOGIN/peahood.git
-   git push -u origin main
+   git push -u origin master
    ```
 
-Każdy push do `main` uruchamia testy, buduje grę i ją publikuje. Gra będzie pod adresem `https://TWOJ-LOGIN.github.io/peahood/`. Postęp widać w zakładce **Actions**.
+Statystyki działają tylko wtedy, gdy w ustawieniach repozytorium (**Settings > Secrets and variables > Actions > Variables**) jest zmienna `POSTHOG_KEY` z kluczem projektu PostHog. Bez niej, także przy budowaniu u siebie, gra niczego nie wysyła.
+
+Każdy push do `master` uruchamia testy, buduje grę i ją publikuje. Gra będzie pod adresem `https://TWOJ-LOGIN.github.io/peahood/`. Postęp widać w zakładce **Actions**.
 
 ## Dalszy rozwój z Claude Code
 

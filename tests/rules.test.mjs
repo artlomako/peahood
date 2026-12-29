@@ -16,7 +16,7 @@ test('old saves replay exactly the same world', () => {
 test('loading a save gives the same world as live play', () => {
   const live = play({ seed: 5, acts: [], v2From: 0, v3From: 0 }, 150);
   const again = loadSession();
-  again.begin(again.parse(live.store['osada-1']));
+  again.begin(again.parse(live.store['peahood-world']));
   assert.equal(fingerprint(again.state().world), fingerprint(live.state().world));
   assert.deepEqual(again.state().save, live.state().save);
   assert.deepEqual(again.state().log, live.state().log);
